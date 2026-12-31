@@ -1,17 +1,30 @@
-# Catatan & Skenario API Testing (Postman)
+# API Testing Practice Notes (Hoppscotch)
 
-Dokumentasi latihan dasar *API Testing* menggunakan Postman (fokus pada validasi *status code*, *response body*, dan skenario negatif).
+**Tanggal:** 31 Desember 2026  
+**Tool:** Hoppscotch (Self-hosted: `hopps.aindosoft.com`)  
+**Target Public API:** `https://jsonplaceholder.typicode.com`  
+**Tujuan:** Pemanasan dasar operasi CRUD dan validasi *status code* untuk persiapan kompetensi QA Level 2 (Januari 2027).
 
-## Daftar Endpoint Uji (Dummy REST API)
+---
 
-| ID | Method | Endpoint | Skenario | Expected Status | Validasi Utama |
-|---|---|---|---|---|---|
-| API-01 | `GET` | `/api/users?page=2` | Ambil daftar user valid | `200 OK` | Response JSON berisi array `data` dan `page: 2` |
-| API-02 | `GET` | `/api/users/23` | Ambil user dengan ID tidak ada | `404 Not Found` | Response body kosong `{}` |
-| API-03 | `POST` | `/api/login` | Login dengan email & password valid | `200 OK` | Mengembalikan field `token` |
-| API-04 | `POST` | `/api/login` | Login tanpa mengisi password | `400 Bad Request` | Muncul pesan `error: "Missing password"` |
+## Ringkasan Hasil Pengujian
 
-## Hal yang Dicek Saat API Testing
-1. **Status Code:** Pastikan sesuai standar (`200`/`201` untuk sukses, `400`/`401`/`404` untuk *error*).
-2. **Response Body:** Pastikan tipe data dan isi *field* sesuai dokumentasi/kontrak API.
-3. **Response Time:** Pantau kecepatan respon agar tidak ada *timeout* atau *bottleneck*.
+| No | Skenario | Method | Endpoint | Status Code | Response Time | Size | Hasil Validasi |
+| :-: | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| 1 | Ambil detail data post | `GET` | `/posts/1` | `200 OK` | `356 ms` | `409 B` | Struktur JSON lengkap (`userId`, `id`, `title`, `body`) |
+| 2 | Tambah data post baru | `POST` | `/posts` | `201 Created` | `602 ms` | `310 B` | Payload terpantul dengan benar + ID baru (`"id": 101`) |
+| 3 | Perbarui data post | `PUT` | `/posts/1` | `200 OK` | `1598 ms` | `218 B` | Field `title` dan `body` berubah sesuai payload input |
+| 4 | Negative test (ID tidak ditemukan) | `PUT` | `/posts/99999` | `404 Not Found` | `1531 ms` | `135 B` | Server mengembalikan objek kosong `{}` |
+| 5 | Hapus data post | `DELETE` | `/posts/1` | `200 OK` | `641 ms` | `135 B` | Request hapus diterima, respon berupa objek kosong `{}` |
+
+---
+
+## Detail Payload yang Digunakan
+
+### 1. `POST /posts`
+```json
+{
+  "title": "Latihan API Testing QA",
+  "body": "Percobaan pertama pakai Hoppscotch",
+  "userId": 1
+}
